@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "i18n-gate": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/voni1004-png/i18n-gate-mcp.git",
+        "i18n-gate-mcp"
+      ],
+      "env": {
+        "I18N_GATE_ALLOWED_DIRS": "."
+      }
+    }
+  }
+}

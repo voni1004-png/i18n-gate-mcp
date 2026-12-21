@@ -1,0 +1,43 @@
+# i18n-gate-mcp
+
+> MCP server and CLI that audits JSON and Flutter ARB locale files for missing keys, placeholder and ICU errors, glossary and length issues, extracts only untranslated keys, and merges translations losslessly.
+
+## Install / Run
+- MCP (stdio), from GitHub: `uvx --from git+https://github.com/voni1004-png/i18n-gate-mcp.git i18n-gate-mcp`
+- CLI: `uvx --from git+https://github.com/voni1004-png/i18n-gate-mcp.git i18n-gate audit locales/en.json locales/ko.json --json`
+- Runtime: Python >= 3.10, dependency: mcp SDK only. No system binaries. Formats: JSON (flat/nested) and Flutter ARB. YAML/PO/XLIFF/XML are planned for v0.2+.
+
+## When an agent should call it
+- Before or after translating UI strings: `i18n_audit_locales` instead of reading every locale file.
+- When translations may drop or rename variables, break ICU plural/select syntax or inline tags: `i18n_check_placeholders`.
+- When terminology or button/label length matters: `i18n_check_glossary_length`.
+- To translate only what is missing, in small batches: `i18n_extract_missing`.
+- To write translations back without reformatting the file: `i18n_patch_lossless`.
+
+## Recommended loop
+`i18n_audit_locales` -> `i18n_extract_missing` -> translate -> `i18n_patch_lossless(dry_run=true)` -> `i18n_patch_lossless(dry_run=false)` -> `i18n_check_placeholders` + `i18n_check_glossary_length` -> `i18n_audit_locales`.
+
+## MCP Tools (5)
+1. `i18n_audit_locales(source_path, target_paths, format='auto', check_untranslated=true, untranslated_severity='warning', ignore_keys?, brand_terms?, strict=false, verbose=false)`: missing, orphan, empty, type/structure mismatch, duplicate keys, untranslated copies.
+2. `i18n_check_placeholders(source_path, target_paths, format='auto', syntax='auto'|'icu'|'double'|'printf'|'dollar'|'none', check_tags=true, check_plural_categories=true, strict=false, verbose=false)`.
+3. `i18n_check_glossary_length(source_path, target_paths, glossary?, glossary_path?, max_length?, max_ratio?, check_length=true, strict=false, verbose=false)`. Glossary: `{"terms":[{"source":"Save","targets":{"ko":["저장"]},"forbidden":{"ko":["세이브"]}}], "do_not_translate":["ACME"], "forbidden":{"ko":["..."]}, "length":{"max_ratio":2.5,"max_length_by_key":{"btn.ok":10}}}`.
+4. `i18n_extract_missing(source_path, target_paths, batch_size=20, offset=0, include_untranslated=true, include_empty=true, ignore_keys?)`: items with file, locale, key, reason, source, placeholders, description.
+5. `i18n_patch_lossless(target_path, patches | patches_path, output_path?, source_path?, dry_run=true, allow_overwrite=false, replace_existing=false, allow_new_keys=true, include_preview=false)`: patches are `{"key": "translation"}` or `[{"key":..., "value":...}]`; nested keys use dot paths.
+
+## Response envelope
+`schema_version`, `ok`, `tool`, `status` (PASS/WARN/FAIL), `summary` {headline, counts}, `issues[]` {code, severity, location{file,key,line,locale}, message, fix_hint}, `data`, `next_action`, `truncated`. Lists capped at 20 by default (200 with `verbose=true`).
+
+## Codes
+- Security blocks: `I18N_S001` outside allowed dirs or `~`, `I18N_S002` traversal, `I18N_S003` symlink/junction, `I18N_S004` UNC/URL, `I18N_S005` reserved names/colons, `I18N_S006` control chars/empty path, `I18N_S007` size cap, `I18N_S008` overwrite blocked, `I18N_S011` JSON depth limit.
+- Input: `I18N_E001` missing file, `I18N_E002` bad option, `I18N_E003` unsupported extension, `I18N_E999` internal.
+- Audit: `I18N_E101` JSON syntax, `I18N_E102` root not an object, `I18N_E103` missing key, `I18N_E104` not UTF-8, `I18N_E105` empty value, `I18N_E106` type mismatch, `I18N_E107` duplicate key, `I18N_W108` orphan key, `I18N_E109` structure mismatch, `I18N_W110` untranslated copy, `I18N_W112` orphan ARB metadata, `I18N_W113` empty object.
+- Placeholders: `I18N_E201` unbalanced/unclosed braces, `I18N_E202` malformed placeholder, `I18N_E203` bad ICU argument type, `I18N_E204` malformed ICU option, `I18N_E205` invalid plural category, `I18N_E206` missing 'other', `I18N_E207` nesting too deep, `I18N_E211` placeholder missing in translation, `I18N_E212` extra placeholder, `I18N_E213` ICU type changed, `I18N_W214` CLDR plural category missing, `I18N_W215` select option missing, `I18N_W216` occurrence count differs, `I18N_E221`/`I18N_W221` unbalanced tags, `I18N_E223` tag missing, `I18N_W224` extra tag, `I18N_W225` markdown markers differ.
+- Glossary/length: `I18N_W301` required term unused, `I18N_E302` forbidden term used, `I18N_E303` do-not-translate term altered, `I18N_W304` max length exceeded, `I18N_W305` expansion ratio exceeded, `I18N_E210` bad glossary.
+- Patch: `I18N_E401` bad patch input, `I18N_W402` key not in source, `I18N_E403` new key refused/path conflict, `I18N_E404` post-patch verification failed, `I18N_W405` existing translation kept.
+
+## Security
+Paths confined to `I18N_GATE_ALLOWED_DIRS` (default CWD). Writes are atomic; dry-run by default; no overwrite unless allowed.
+
+## Links
+- Repository: https://github.com/voni1004-png/i18n-gate-mcp
+- Agent skill: skills/i18n-gate/SKILL.md

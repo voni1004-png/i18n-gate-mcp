@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.voni1004-png/i18n-gate-mcp",
+  "title": "i18n-gate MCP",
+  "description": "Localization gate for AI agents: audit JSON/Flutter ARB locales for missing keys, placeholder and ICU errors, glossary and length issues, extract untranslated keys, and patch translations losslessly.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/voni1004-png/i18n-gate-mcp",
+  "repository": {
+    "url": "https://github.com/voni1004-png/i18n-gate-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "i18n-gate-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "I18N_GATE_ALLOWED_DIRS",
+          "description": "Optional OS-separated allow-list of folders the server may read or write (defaults to current working directory).",
+          "isRequired": false
+        },
+        {
+          "name": "I18N_GATE_MAX_FILE_BYTES",
+          "description": "Optional size cap for locale files in bytes (default 8388608).",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

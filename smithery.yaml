@@ -1,0 +1,17 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      allowedDirs:
+        type: string
+        description: "Optional allow-list of folders the server may read or write, separated by the OS path separator (I18N_GATE_ALLOWED_DIRS)."
+  commandFunction: |-
+    (config) => ({
+      command: "uvx",
+      args: ["--from", "git+https://github.com/voni1004-png/i18n-gate-mcp.git", "i18n-gate-mcp"],
+      env: {
+        ...(config.allowedDirs ? { I18N_GATE_ALLOWED_DIRS: config.allowedDirs } : {})
+      }
+    })
