@@ -1,5 +1,7 @@
 <!-- mcp-name: io.github.voni1004-png/i18n-gate-mcp -->
 # i18n-gate-mcp
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-i18n-gate-mcp-dca31a2d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-i18n-gate-mcp-dca31a2d)
+
 
 [English README](README.md)
 

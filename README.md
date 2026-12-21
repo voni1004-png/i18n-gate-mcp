@@ -2,6 +2,8 @@
 # i18n-gate-mcp
 
 [![i18n-gate-mcp on Glama](https://glama.ai/mcp/servers/voni1004-png/i18n-gate-mcp/badges/score.svg)](https://glama.ai/mcp/servers/voni1004-png/i18n-gate-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-i18n-gate-mcp-dca31a2d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-i18n-gate-mcp-dca31a2d)
+
 
 **Localization gate for AI agents: JSON (flat/nested) and Flutter ARB.** Find missing, orphan, empty, duplicated and untranslated keys, verify placeholders and ICU MessageFormat, enforce glossary and UI length rules, extract only the keys that need translation, and merge translations **without losing key order, indentation, line endings or ARB `@key` metadata**.
 
